@@ -1,0 +1,8 @@
+# Production requirements
+-r requirements.txt
+
+# Production server
+gunicorn>=21.2.0
+
+# Additional production packages
+python-dotenv>=1.0.0

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Crop Yield Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .prediction-result {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .confidence {
+            font-size: 1rem;
+            color: #718096;
+            margin-bottom: 15px;
+        }
+        
+        .recommendations {
+            margin-top: 15px;
+        }
+        
+        .recommendation-category {
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-category h4 {
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .recommendation-category ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .recommendation-category li {
+            background: white;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .sample-data-btn {
+            background: #38a169;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        
+        .sample-data-btn:hover {
+            background: #2f855a;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌾 AI-Powered Crop Yield Prediction</h1>
+            <p>Optimize your farming with data-driven insights for better yields in Odisha</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2>📋 Farm Information</h2>
+                <button class="sample-data-btn" onclick="loadSampleData()">Load Sample Data</button>
+                
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <div class="form-row">
+                            <div>
+                                <label for="crop">Crop Type</label>
+                                <select id="crop" name="crop" required>
+                                    <option value="">Select Crop</option>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Wheat">Wheat</option>
+                                    <option value="Maize">Maize</option>
+                                    <option value="Sugarcane">Sugarcane</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Groundnut">Groundnut</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="district">District</label>
+                                <select id="district" name="district" required>
+                                    <option value="">Select District</option>
+                                    <option value="Cuttack">Cuttack</option>
+                                    <option value="Khorda">Khorda</option>
+                                    <option value="Puri">Puri</option>
+                                    <option value="Ganjam">Ganjam</option>
+                                    <option value="Mayurbhanj">Mayurbhanj</option>
+                                    <option value="Balasore">Balasore</option>
+                                    <option value="Sambalpur">Sambalpur</option>
+                                    <option value="Angul">Angul</option>
+                                    <option value="Dhenkanal">Dhenkanal</option>
+                                    <option value="Koraput">Koraput</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="area_hectares">Farm Area (hectares)</label>
+                        <input type="number" id="area_hectares" name="area_hectares" step="0.1" min="0.1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <h3 style="color: #4a5568; margin-bottom: 15px;">🌤️ Weather Information</h3>
+                        <div class="form-row">
+                            <div>
+                                <label for="avg_temperature">Average Temperature (°C)</label>
+                                <input type="number" id="avg_temperature" name="avg_temperature" step="0.1" required>
+                            </div>
+                            <div>
+                                <label for="rainfall_mm">Rainfall (mm)</label>
+                                <input type="number" id="rainfall_mm" name="rainfall_mm" step="1" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="humidity_percent">Humidity (%)</label>
+                                <input type="number" id="humidity_percent" name="humidity_percent" step="0.1" min="0" max="100" required>
+                            </div>
+                            <div>
+                                <label for="sunshine_hours">Sunshine Hours/Day</label>
+                                <input type="number" id="sunshine_hours" name="sunshine_hours" step="0.1" min="0" max="24" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <h3 style="color: #4a5568; margin-bottom: 15px;">🌱 Soil Information</h3>
+                        <div class="form-row">
+                            <div>
+                                <label for="soil_ph">Soil pH</label>
+                                <input type="number" id="soil_ph" name="soil_ph" step="0.1" min="0" max="14" required>
+                            </div>
+                            <div>
+                                <label for="organic_matter_percent">Organic Matter (%)</label>
+                                <input type="number" id="organic_matter_percent" name="organic_matter_percent" step="0.1" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="soil_nitrogen">Nitrogen (kg/ha)</label>
+                                <input type="number" id="soil_nitrogen" name="soil_nitrogen" step="1" min="0" required>
+                            </div>
+                            <div>
+                                <label for="soil_phosphorus">Phosphorus (kg/ha)</label>
+                                <input type="number" id="soil_phosphorus" name="soil_phosphorus" step="1" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="soil_potassium">Potassium (kg/ha)</label>
+                                <input type="number" id="soil_potassium" name="soil_potassium" step="1" min="0" required>
+                            </div>
+                            <div>
+                                <label for="irrigation_frequency">Irrigation Frequency</label>
+                                <input type="number" id="irrigation_frequency" name="irrigation_frequency" step="1" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <h3 style="color: #4a5568; margin-bottom: 15px;">🚜 Farming Practices</h3>
+                        <div class="form-row">
+                            <div>
+                                <label for="fertilizer_used">Fertilizer Used</label>
+                                <select id="fertilizer_used" name="fertilizer_used" required>
+                                    <option value="">Select</option>
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pesticide_used">Pesticide Used</label>
+                                <select id="pesticide_used" name="pesticide_used" required>
+                                    <option value="">Select</option>
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="seeds_quality">Seed Quality</label>
+                            <select id="seeds_quality" name="seeds_quality" required>
+                                <option value="">Select Quality</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="predictBtn">
+                        🔮 Predict Yield & Get Recommendations
+                    </button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2>📊 Prediction Results</h2>
+                <div id="results">
+                    <p style="text-align: center; color: #718096; font-style: italic;">
+                        Fill in the farm information and click "Predict Yield" to get your results.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5001';
+        
+        function loadSampleData() {
+            const sampleData = {
+                crop: 'Rice',
+                district: 'Cuttack',
+                area_hectares: 2.5,
+                avg_temperature: 28,
+                rainfall_mm: 1200,
+                humidity_percent: 75,
+                sunshine_hours: 6,
+                soil_ph: 6.5,
+                soil_nitrogen: 300,
+                soil_phosphorus: 35,
+                soil_potassium: 200,
+                organic_matter_percent: 2.5,
+                irrigation_frequency: 8,
+                fertilizer_used: 1,
+                pesticide_used: 1,
+                seeds_quality: 'High'
+            };
+            
+            for (const [key, value] of Object.entries(sampleData)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = value;
+                }
+            }
+        }
+        
+        function collectFormData() {
+            const formData = new FormData(document.getElementById('predictionForm'));
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                if (key === 'fertilizer_used' || key === 'pesticide_used') {
+                    data[key] = parseInt(value);
+                } else if (key === 'area_hectares' || key === 'avg_temperature' || 
+                          key === 'rainfall_mm' || key === 'humidity_percent' ||
+                          key === 'sunshine_hours' || key === 'soil_ph' ||
+                          key === 'organic_matter_percent') {
+                    data[key] = parseFloat(value);
+                } else if (key === 'soil_nitrogen' || key === 'soil_phosphorus' ||
+                          key === 'soil_potassium' || key === 'irrigation_frequency') {
+                    data[key] = parseInt(value);
+                } else {
+                    data[key] = value;
+                }
+            }
+            
+            return data;
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const prediction = data.prediction;
+            const recommendations = data.recommendations;
+            
+            let html = `
+                <div class="result-section">
+                    <div class="prediction-result">
+                        🎯 Predicted Yield: ${prediction.predicted_yield.toFixed(2)} ${prediction.unit}
+                    </div>
+                    <div class="confidence">
+                        ✅ Confidence: ${(prediction.confidence * 100).toFixed(1)}%
+                    </div>
+                </div>
+            `;
+            
+            if (recommendations) {
+                html += '<div class="recommendations"><h3 style="color: #4a5568; margin-bottom: 15px;">💡 Recommendations</h3>';
+                
+                for (const [category, recs] of Object.entries(recommendations)) {
+                    if (recs && recs.length > 0) {
+                        const categoryTitle = category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        html += `
+                            <div class="recommendation-category">
+                                <h4>${getCategoryIcon(category)} ${categoryTitle}</h4>
+                                <ul>
+                        `;
+                        
+                        recs.forEach(rec => {
+                            html += `<li>${rec}</li>`;
+                        });
+                        
+                        html += '</ul></div>';
+                    }
+                }
+                
+                html += '</div>';
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function getCategoryIcon(category) {
+            const icons = {
+                'general': '🌾',
+                'irrigation': '💧',
+                'fertilization': '🧪',
+                'pest_management': '🐛'
+            };
+            return icons[category] || '📋';
+        }
+        
+        function displayError(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="error">
+                    ❌ Error: ${message}
+                </div>
+            `;
+        }
+        
+        function displayLoading() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="loading">
+                    🔄 Analyzing your farm data and generating predictions...
+                </div>
+            `;
+        }
+        
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('predictBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '🔄 Processing...';
+            
+            displayLoading();
+            
+            try {
+                const formData = collectFormData();
+                
+                const response = await fetch(`${API_BASE_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to get prediction');
+                }
+                
+                const data = await response.json();
+                displayResults(data);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                displayError(error.message || 'Failed to connect to the prediction service');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🔮 Predict Yield & Get Recommendations';
+            }
+        });
+        
+        // Check API health on page load
+        async function checkAPIHealth() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (!response.ok) {
+                    throw new Error('API is not responding');
+                }
+                console.log('API is healthy');
+            } catch (error) {
+                console.warn('API health check failed:', error);
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ⚠️ Warning: Unable to connect to the prediction service. 
+                        Please make sure the API server is running on localhost:5001.
+                    </div>
+                `;
+            }
+        }
+        
+        // Check API health when page loads
+        window.addEventListener('load', checkAPIHealth);
+    </script>
+</body>
+</html>
